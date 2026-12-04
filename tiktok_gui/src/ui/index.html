@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Android API & Affiliate Suite — Web Dashboard (:9002)</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    /*__INLINE_CSS__*/
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Live Status Bar -->
+    <header class="top-header">
+      <div class="brand-box">
+        <div class="brand-logo">TT</div>
+        <div>
+          <h1>TikTok Android Mobile API Suite</h1>
+          <p class="subtitle">Web Dashboard (Port 9002) • com.ss.android.ugc.trill v47.5.3 (aid=1180) • SQLite Device Binding</p>
+        </div>
+      </div>
+
+      <div class="status-pills">
+        <div class="pill" id="pill-adb">
+          <span class="dot"></span>
+          <span>ADB (5555): <strong id="st-adb">Checking...</strong></span>
+        </div>
+        <div class="pill" id="pill-frida">
+          <span class="dot"></span>
+          <span>Frida Signer (27043): <strong id="st-frida">Checking...</strong></span>
+        </div>
+        <div class="pill pill-info">
+          <span>Tài khoản DB: <strong id="st-total-acc">0</strong> (<strong id="st-active-acc">0</strong> có phiên)</span>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="refreshSystemAndDb()">🔄 Làm mới</button>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="tab-accounts" onclick="switchTab('tab-accounts')">
+        📱 1. Tài khoản & Thiết bị (DB)
+      </button>
+      <button class="tab-btn" data-tab="tab-auth" onclick="switchTab('tab-auth')">
+        🔑 2. Đăng ký & Đăng nhập
+      </button>
+      <button class="tab-btn" data-tab="tab-upload" onclick="switchTab('tab-upload')">
+        🛒 3. Đăng Video & Affiliate VN
+      </button>
+      <button class="tab-btn" data-tab="tab-actions" onclick="switchTab('tab-actions')">
+        ⚡ 4. Tương tác & Seeding
+      </button>
+      <button class="tab-btn" data-tab="tab-profile" onclick="switchTab('tab-profile')">
+        👤 5. Hồ sơ & Video Cá nhân
+      </button>
+      <button class="tab-btn" data-tab="tab-system" onclick="switchTab('tab-system')">
+        📱 6. Hệ thống & Thiết bị Thật
+      </button>
+    </nav>
+
+    <!-- Main Workspace Area -->
+    <main class="main-content">
+      <!-- TAB 1: ACCOUNTS & DEVICES DB -->
+      <section id="tab-accounts" class="tab-pane active">
+        <div class="grid-2col-asymmetric">
+          <div class="card">
+            <h3>➕ Thêm Tài Khoản & Gắn Thiết Bị Cố Định</h3>
+            <p class="hint">Mỗi dòng 1 chuỗi <code>email|pass_mail|refresh_token|client_id</code>. Hệ thống tự động random thiết bị Android riêng và gắn vĩnh viễn vào <code>tiktok_accounts.db</code>.</p>
+            <div class="form-group">
+              <label>Danh sách chuỗi tài khoản (1 dòng / acc):</label>
+              <textarea id="bulk-lines" rows="4" placeholder="user@example.invalid|password|refresh_token|client_id"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="max-width: 210px;">
+                <label>Nguồn Proxy theo Quốc gia:</label>
+                <select id="bulk-proxy-provider" onchange="onProxyProviderChange('bulk')">
+                  <option value="socksnode">🌐 SocksNode (Residential)</option>
+                  <option value="nordvpn">🛡️ NordVPN (HTTPS:89 / SOCKS5:1080)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Proxy riêng (tự động cấp theo Quốc gia của Acc):</label>
+                <div class="btn-row" style="gap: 6px;">
+                  <input type="text" id="bulk-proxy" style="flex: 1;" value="" />
+                  <button class="btn btn-sm btn-outline" type="button" onclick="syncBulkRegionFromSelectedAccount(true)" title="Lấy đúng Quốc gia & Proxy theo Tài khoản đang chọn">🔄 Theo Acc</button>
+                  <button class="btn btn-sm btn-accent" type="button" onclick="checkProxyConnection('bulk')" title="Kiểm tra kết nối Proxy / NordVPN theo đúng Quốc gia của Acc">🔌 Check Kết Nối</button>
+                </div>
+              </div>
+              <div class="form-group" style="max-width: 195px;">
+                <label>Quốc gia (Region) <small id="bulk-region-acc-hint" style="color: var(--accent); font-weight: 600;"></small>:</label>
+                <select id="bulk-region" onchange="onBulkRegionChange()">
+                  <option value="VN">🇻🇳 VN - Việt Nam</option>
+                  <option value="US">🇺🇸 US - Hoa Kỳ</option>
+                  <option value="GB">🇬🇧 GB - Anh Quốc</option>
+                  <option value="TH">🇹🇭 TH - Thái Lan</option>
+                  <option value="ID">🇮🇩 ID - Indonesia</option>
+                  <option value="MY">🇲🇾 MY - Malaysia</option>
+                  <option value="PH">🇵🇭 PH - Philippines</option>
+                  <option value="SG">🇸🇬 SG - Singapore</option>
+                  <option value="JP">🇯🇵 JP - Nhật Bản</option>
+                  <option value="KR">🇰🇷 KR - Hàn Quốc</option>
+                  <option value="TW">🇹🇼 TW - Đài Loan</option>
+                  <option value="DE">🇩🇪 DE - Đức</option>
+                  <option value="FR">🇫🇷 FR - Pháp</option>
+                  <option value="BR">🇧🇷 BR - Brazil</option>
+                </select>
+              </div>
+              <div class="form-group" style="max-width: 170px;">
+                <label>Nguồn đọc OTP:</label>
+                <select id="bulk-provider">
+                  <option value="smail1s">smail1s.com (OAuth)</option>
+                  <option value="generator">generator.email</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top: 6px;">
+              <label>🛡️ Cấu hình NordVPN cho các Thao tác sau Đăng nhập (Access Token 64 ký tự hoặc <code>Service_User:Service_Pass</code>):</label>
+              <div class="btn-row" style="gap: 8px;">
+                <input type="text" id="bulk-nordvpn-auth" style="flex: 1;" placeholder="Dán NordVPN Access Token (từ my.nordaccount.com) hoặc Service_User:Service_Pass..." oninput="if(document.getElementById('auth-nordvpn-auth')) document.getElementById('auth-nordvpn-auth').value = this.value" />
+                <select id="bulk-nordvpn-proto" style="max-width: 190px;" onchange="if(document.getElementById('auth-nordvpn-proto')) document.getElementById('auth-nordvpn-proto').value = this.value; onBulkRegionChange()">
+                  <option value="https">🔒 HTTPS SSL (:89)</option>
+                  <option value="socks5">🧦 SOCKS5 (:1080)</option>
+                </select>
+                <button class="btn btn-sm btn-accent" type="button" onclick="saveProxySettingsFromAnyTab('bulk')">💾 Lưu NordVPN</button>
+                <button class="btn btn-sm btn-outline" type="button" onclick="checkProxyConnection('bulk')">🔌 Check Kết Nối</button>
+              </div>
+              <div id="bulk-proxy-check-result" class="result-card" style="display: none; margin-top: 8px; padding: 8px 12px;"></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="addBulkAccounts()">💾 Thêm & Random Thiết Bị vào DB</button>
+              <button class="btn btn-outline" onclick="fillDefaultSampleLine()">📋 Điền mẫu mặc định</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📊 Thao tác hàng loạt với tài khoản đã chọn</h3>
+            <p class="hint">Tích chọn các tài khoản trong bảng bên dưới để dùng cho Seeding, Kiểm tra phiên hoặc Đăng nhập.</p>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span class="stat-label">Đang chọn</span>
+                <span class="stat-val" id="selected-acc-count">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Tổng thiết bị DB</span>
+                <span class="stat-val" id="total-db-count">0</span>
+              </div>
+            </div>
+            <div class="btn-row wrap-btns" style="margin-top: 12px;">
+              <button class="btn btn-outline btn-sm" onclick="toggleSelectAllAccounts(true)">☑️ Chọn tất cả</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleSelectAllAccounts(false)">⬜ Bỏ chọn</button>
+              <button class="btn btn-accent btn-sm" onclick="checkSelectedSessions()">🔍 Check Session đã chọn</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 14px;" id="tab1-email-verify-card">
+          <div class="card-header-flex">
+            <div>
+              <h3>📲 Xác thực Đăng nhập Điện thoại Thật (Chi tiết Email / Link Đăng nhập / OTP / QR)</h3>
+              <p class="hint" style="margin: 4px 0 0 0;">Khi đăng nhập trên điện thoại thật (VD: iPhone 12 Pro Max) và TikTok gửi email liên kết <code>deeplink/email_verification</code> hoặc mã OTP, bấm <strong>📩 Đọc Hộp thư</strong> hoặc dán nội dung email vào ô dưới để xác thực & lấy mã QR quét mở thẳng trên điện thoại.</p>
+            </div>
+          </div>
+          <div class="grid-2col" style="margin-top: 10px; align-items: start;">
+            <div>
+              <div class="form-row">
+                <div class="form-group" style="flex: 2;">
+                  <label>Tài khoản cần xác thực (trong DB):</label>
+                  <select id="tab1-verify-email-select" onchange="syncBulkRegionFromSelectedAccount(false)"></select>
+                </div>
+                <div class="form-group" style="flex: 1; max-width: 180px;">
+                  <label>Nguồn Hộp thư:</label>
+                  <select id="tab1-verify-provider">
+                    <option value="smail1s">smail1s.com (OAuth)</option>
+                    <option value="generator">generator.email</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Dán Chi tiết Email / Liên kết <code>[Đăng nhập](https://www.tiktok.com/ucenter_web/deeplink/email_verification?...)</code> (hoặc để trống để tự đọc hộp thư):</label>
+                <textarea id="tab1-verify-raw-input" rows="4" placeholder="Dán nội dung 'Chi tiết Email ... [Đăng nhập](https://www.tiktok.com/ucenter_web/deeplink/email_verification?SHORTCUT_NEED_LOGIN=...&code=...)' hoặc đường dẫn xác thực vào đây..."></textarea>
+              </div>
+              <div class="btn-row wrap-btns">
+                <button class="btn btn-primary btn-sm" onclick="verifyFromMailboxTab1()">📩 Đọc Hộp thư & Lấy Link/OTP</button>
+                <button class="btn btn-accent btn-sm" onclick="verifyPastedEmailTab1(true)">✅ Xác thực Nội dung / Link đã dán</button>
+                <button class="btn btn-outline btn-sm" onclick="sendNewLoginCodeTab1()">📨 Gửi Mã/Link mới về Email</button>
+              </div>
+            </div>
+
+            <div id="tab1-verify-result-box" class="stat-box" style="text-align: left; padding: 12px 14px; min-height: 175px; display: flex; flex-direction: column; justify-content: center;">
+              <div style="color: var(--text-muted, #94a3b8); font-size: 13px;">
+                💡 Chọn một tài khoản (hoặc bấm nút <strong>📩 Xác thực</strong> ở bảng dưới) hoặc dán nội dung email TikTok vào ô bên trái để lấy <strong>Link Đăng nhập</strong>, <strong>Mã Code/OTP</strong> và <strong>Mã QR</strong> cho điện thoại thật.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 14px;">
+          <div class="card-header-flex">
+            <h3>🗄️ Danh sách Tài khoản & Thiết bị trong <code>tiktok_accounts.db</code></h3>
+            <input type="text" id="acc-search" placeholder="🔎 Tìm theo email, @username, model máy, device_id..." oninput="renderAccountsTable()" style="max-width: 340px;" />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 36px;"><input type="checkbox" id="chk-all-table" onchange="toggleSelectAllAccounts(this.checked)" /></th>
+                  <th>Email & Password TikTok</th>
+                  <th>@Username / UID</th>
+                  <th>Thiết bị gắn cố định (Model / Android)</th>
+                  <th>Định danh (device_id / iid / cdid)</th>
+                  <th>Proxy</th>
+                  <th>Trạng thái Phiên</th>
+                  <th style="width: 230px;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="accounts-tbody">
+                <tr><td colspan="8" class="empty-cell">Đang tải dữ liệu từ tiktok_accounts.db...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: REGISTER & LOGIN -->
+      <section id="tab-auth" class="tab-pane">
+        <div class="grid-2col">
+          <div class="card">
+            <h3>🔑 Đăng ký (`reg.py`) & Đăng nhập (`login.py`)</h3>
+            <div class="form-group">
+              <label>Chọn tài khoản đã có trong DB:</label>
+              <select id="auth-email-select" onchange="onAuthAccountSelectChange()"></select>
+            </div>
+            <div class="form-group">
+              <label>Hoặc dán trực tiếp chuỗi 1 dòng (<code>email|pass_mail|refresh_token|client_id</code>):</label>
+              <input type="text" id="auth-account-line" placeholder="user@example.invalid|password|refresh_token|client_id" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Quốc gia tạo tài khoản (Country / Region):</label>
+                <select id="auth-region" onchange="onAuthRegionChange()">
+                  <option value="VN">🇻🇳 VN - Việt Nam (vi-VN)</option>
+                  <option value="US">🇺🇸 US - Hoa Kỳ (en-US)</option>
+                  <option value="GB">🇬🇧 GB - Anh Quốc (en-GB)</option>
+                  <option value="TH">🇹🇭 TH - Thái Lan (th-TH)</option>
+                  <option value="ID">🇮🇩 ID - Indonesia (id-ID)</option>
+                  <option value="MY">🇲🇾 MY - Malaysia (ms-MY)</option>
+                  <option value="PH">🇵🇭 PH - Philippines (en-PH)</option>
+                  <option value="SG">🇸🇬 SG - Singapore (en-SG)</option>
+                  <option value="JP">🇯🇵 JP - Nhật Bản (ja-JP)</option>
+                  <option value="KR">🇰🇷 KR - Hàn Quốc (ko-KR)</option>
+                  <option value="TW">🇹🇼 TW - Đài Loan (zh-TW)</option>
+                  <option value="DE">🇩🇪 DE - Đức (de-DE)</option>
+                  <option value="FR">🇫🇷 FR - Pháp (fr-FR)</option>
+                  <option value="BR">🇧🇷 BR - Brazil (pt-BR)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Mật khẩu TikTok (để trống = lấy pass mail / tự sinh):</label>
+                <input type="text" id="auth-tiktok-pwd" placeholder="VD: " />
+              </div>
+              <div class="form-group">
+                <label>Nguồn đọc OTP:</label>
+                <select id="auth-mail-provider">
+                  <option value="smail1s">smail1s.com (Hotmail OAuth)</option>
+                  <option value="generator">generator.email</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Chế độ Định tuyến Proxy Tự động:</label>
+                <select id="auth-proxy-provider" onchange="onProxyProviderChange('auth')">
+                  <option value="socksnode">⚡ Mặc định: Đăng ký/Đăng nhập = SocksNode | Thao tác khác = NordVPN</option>
+                  <option value="nordvpn">🛡️ Xem thử chuỗi Proxy NordVPN theo Quốc gia</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Giao thức NordVPN (dùng cho Upload / Seeding / Nuôi Nick / Stats):</label>
+                <select id="auth-nordvpn-proto" onchange="onAuthRegionChange()">
+                  <option value="https">🔒 HTTPS SSL (:89) — Đủ 14+ Quốc gia (VN, US, GB, JP...)</option>
+                  <option value="socks5">🧦 SOCKS5 (:1080) — *.socks.nordhold.net + Fallback :89</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Cấu hình NordVPN cho các Thao tác sau Đăng nhập (Access Token hoặc <code>Service_User:Service_Pass</code>):</label>
+              <div class="btn-row" style="gap: 8px;">
+                <input type="text" id="auth-nordvpn-auth" style="flex: 1;" placeholder="Dán Access Token 64 ký tự hoặc Service_User:Service_Pass của NordVPN..." />
+                <button class="btn btn-sm btn-outline" type="button" onclick="saveProxySettingsAndFetch()">💾 Lưu NordVPN</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Proxy Đăng ký & Đăng nhập (Luôn cố định qua SocksNode Residential theo Quốc gia):</label>
+              <div class="btn-row" style="gap: 8px;">
+                <input type="text" id="auth-proxy" style="flex: 1;" value="" />
+                <button class="btn btn-sm btn-accent" type="button" onclick="fetchProxyForAuthRegion()">🌐 Lấy Proxy theo Quốc gia</button>
+                <button class="btn btn-sm btn-outline" type="button" onclick="checkProxyConnection('auth')">🔌 Check Kết Nối</button>
+              </div>
+            </div>
+
+            <div class="checkbox-group">
+              <label class="chk-label">
+                <input type="checkbox" id="auth-force-login" />
+                <span>Ép gửi OTP đăng nhập mới (<code>--force</code>) ngay cả khi phiên cũ còn hạn</span>
+              </label>
+              <label class="chk-label">
+                <input type="checkbox" id="auth-rotate-emu" />
+                <span>Xoay thiết bị giả lập mới (<code>rotate_emulator_device</code>) trước khi đăng ký</span>
+              </label>
+            </div>
+
+            <div class="btn-row" style="margin-top: 16px;">
+              <button class="btn btn-primary" onclick="runLoginFlow()">🔑 Chạy Đăng Nhập (login.py)</button>
+              <button class="btn btn-success" onclick="runRegisterFlow()">🚀 Chạy Đăng Ký Mới (reg.py)</button>
+              <button class="btn btn-outline" onclick="runSingleSessionCheck()">🔍 Kiểm tra Phiên</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📋 Thông tin Phiên & Thiết bị sau Xác thực</h3>
+            <div id="auth-result-box" class="result-card">
+              <p class="hint">Chọn một tài khoản và bấm <strong>Đăng nhập</strong> hoặc <strong>Đăng ký</strong> để xem chi tiết thiết bị và phiên tại đây.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: UPLOAD VIDEO & AFFILIATE SHOP -->
+      <section id="tab-upload" class="tab-pane">
+        <div class="grid-2col">
+          <div class="card">
+            <h3>📤 Đăng Video & Gắn Giỏ Hàng TikTok Shop VN</h3>
+            <div class="form-group">
+              <label>Tài khoản thực hiện đăng video (Chỉ tài khoản <code>[VN]</code> mới được gắn giỏ hàng Affiliate):</label>
+              <select id="up-email-select" onchange="onUploadAccountChange()"></select>
+              <div class="btn-row wrap-btns" style="margin-top: 8px;">
+                <button class="btn btn-xs btn-accent" onclick="checkAccountShopCart()">🛒 Check Giỏ Hàng Acc</button>
+                <button class="btn btn-xs btn-primary" onclick="enableAccountShopCart()">⚡ Bật Giỏ Hàng (Shop VN)</button>
+                <a class="btn btn-xs btn-outline" href="https://seller-vn.tiktok.com" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">🏪 Mở TikTok Shop Seller VN</a>
+              </div>
+              <p id="up-affiliate-region-hint" class="hint" style="margin-top: 6px; font-weight: 600;"></p>
+              <div id="shop-cart-check-box" class="result-card" style="display: none; margin-top: 8px; padding: 10px; font-size: 12.5px;"></div>
+            </div>
+
+            <div class="form-group">
+              <label>Đường dẫn file Video (<code>.mp4</code>):</label>
+              <div class="input-with-btn">
+                <input type="text" id="up-video-path" value="" placeholder="./video.mp4" />
+                <button class="btn btn-outline" onclick="pickVideoFile()">📂 Chọn File</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Caption & Hashtag Video:</label>
+              <textarea id="up-caption" rows="3">Tai nghe Bluetooth TWS am thanh cuc dinh #tiktokshop #xuhuong #review</textarea>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="checkbox-group">
+              <label class="chk-label highlight-toggle">
+                <input type="checkbox" id="up-is-affiliate" checked onchange="toggleAffiliateFields()" />
+                <span>🛒 <strong>Gắn Giỏ Hàng Sản Phẩm Affiliate Việt Nam</strong> (<code>anchor_complex_shop</code> • <code>type=35</code>)</span>
+              </label>
+            </div>
+
+            <div class="checkbox-group" style="margin-top: 8px;">
+              <label class="chk-label">
+                <input type="checkbox" id="up-rotate-ip" checked />
+                <span>🌐 <strong>Đổi IP Proxy mới riêng cho mỗi lượt đăng video</strong> (Chống 0 view khi đăng từ video thứ 4 trở đi)</span>
+              </label>
+              <label class="chk-label" style="margin-top: 4px;">
+                <input type="checkbox" id="up-uniquify-video" checked />
+                <span>🧬 <strong>Làm mới Hash/CRC32/Metadata Video &amp; Đồng bộ Máy Thật + Lướt Feed trước khi đăng</strong> (<code>original=1</code>)</span>
+              </label>
+            </div>
+
+            <div id="affiliate-fields-box" style="margin-top: 12px;">
+              <div class="form-group">
+                <label>Link PDP Sản phẩm (TikTok Shop VN — chỉ cần dán link sẽ tự lấy Product ID &amp; Tên sản phẩm):</label>
+                <input type="text" id="up-product-url" value="https://shop.tiktok.com/vn/pdp/1735043319230858288" oninput="syncProductFromUrl()" placeholder="Dán link https://shop.tiktok.com/vn/pdp/.../1729849911063316679?..." />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Product ID (Tự động lấy từ Link):</label>
+                  <input type="text" id="up-product-id" value="1735043319230858288" oninput="syncProductUrlFromId()" />
+                </div>
+                <div class="form-group">
+                  <label>Tên hiển thị trên Giỏ hàng Video (Tự động lấy từ Link):</label>
+                  <input type="text" id="up-product-title" value="Tai nghe Bluetooth khong day TWS am thanh HiFi chong on" />
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top: 16px;">
+              <button class="btn btn-primary" onclick="runUploadVideo()">🚀 Đăng Video Ngay</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🔎 Tìm Sản Phẩm Thực Tế Trên TikTok Shop Việt Nam</h3>
+            <p class="hint">Tìm kiếm sản phẩm đang bán tại Việt Nam và bấm <strong>Chọn gắn giỏ</strong> để tự điền Product ID & Link.</p>
+            <div class="input-with-btn" style="margin-bottom: 12px;">
+              <input type="text" id="shop-search-kw" value="tai nghe bluetooth" placeholder="Nhập từ khóa sản phẩm VN (VD: tai nghe, son, ao thun...)" />
+              <button class="btn btn-accent" onclick="searchVnProducts()">🔎 Tìm sản phẩm VN</button>
+            </div>
+            <div class="table-wrap" style="max-height: 250px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Product ID</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Giá / Khu vực</th>
+                    <th>Chọn</th>
+                  </tr>
+                </thead>
+                <tbody id="shop-products-tbody">
+                  <tr>
+                    <td><code>1735043319230858288</code></td>
+                    <td>Tai nghe Bluetooth khong day TWS am thanh HiFi chong on</td>
+                    <td>VNĐ (VN)</td>
+                    <td><button class="btn btn-xs btn-primary" onclick="selectAffiliateProduct('1735043319230858288', 'Tai nghe Bluetooth khong day TWS am thanh HiFi chong on', 'https://shop.tiktok.com/vn/pdp/1735043319230858288')">Chọn gắn giỏ</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>1734174857766667724</code></td>
+                    <td>Tai nghe chụp tai Bluetooth 5.3 chống ồn chủ động</td>
+                    <td>VNĐ (VN)</td>
+                    <td><button class="btn btn-xs btn-primary" onclick="selectAffiliateProduct('1734174857766667724', 'Tai nghe chup tai Bluetooth 5.3 chong on', 'https://shop.tiktok.com/vn/pdp/1734174857766667724')">Chọn gắn giỏ</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 style="margin-top: 16px;">📌 Kết quả Đăng Video</h3>
+            <div id="upload-result-box" class="result-card">
+              <p class="hint">Kết quả <code>aweme_id</code>, đường dẫn video và trạng thái giỏ hàng sẽ hiển thị tại đây.</p>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 16px; margin-bottom: 8px;">
+              <h3 style="margin: 0;">📊 Giỏ Hàng &amp; Thống Kê Video Affiliate Đã Đăng</h3>
+              <div class="btn-row wrap-btns">
+                <button class="btn btn-xs btn-outline" onclick="checkAccountShopCart()">🛒 Check Giỏ Hàng Acc</button>
+                <button class="btn btn-xs btn-primary" onclick="enableAccountShopCart()">⚡ Bật Giỏ Hàng</button>
+                <button class="btn btn-xs btn-accent" onclick="loadAffiliateCartStats()">🔄 Xem Giỏ Hàng &amp; Thống Kê</button>
+              </div>
+            </div>
+            <div id="affiliate-cart-summary" class="result-card" style="margin-bottom: 8px; padding: 10px;">
+              <p class="hint" style="margin: 0;">
+                💡 <strong>Lưu ý cơ chế Bypass Giỏ hàng:</strong> Với tài khoản mới (0 follow, chưa đăng ký/KYC <em>TikTok Shop for Creator</em> tại <code>seller-vn.tiktok.com</code>), tool sử dụng cơ chế <strong>Bypass Anchor Sản Phẩm (<code>type=6</code> / <code>anchor_complex_shop</code>)</strong> để gắn trực tiếp link &amp; thẻ sản phẩm nổi trên video mà không bị TikTok xóa giỏ hàng. Vì tài khoản chưa mở quyền <em>TikTok Shop Creator Center</em> chính thức nên trong app TikTok sẽ chưa có tab Trưng bày (Showcase); bạn có thể theo dõi toàn bộ <strong>Giỏ hàng đã gắn &amp; Thống kê View / Tim / Bình luận / Lưu / Chia sẻ</strong> trực tiếp tại bảng dưới đây:
+              </p>
+            </div>
+            <div class="table-wrap" style="max-height: 240px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Video (aweme_id)</th>
+                    <th>Sản phẩm trong Giỏ hàng</th>
+                    <th>Thống kê (View / Tim / Cmt / Lưu / Share)</th>
+                    <th>Link SP</th>
+                  </tr>
+                </thead>
+                <tbody id="affiliate-cart-stats-tbody">
+                  <tr>
+                    <td colspan="4" class="empty-cell">Bấm <strong>🔄 Xem Giỏ Hàng &amp; Thống Kê</strong> để tải danh sách video gắn sản phẩm &amp; số liệu thực tế của tài khoản.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ACTIONS & SEEDING -->
+      <section id="tab-actions" class="tab-pane">
+        <div class="grid-2col">
+          <div class="card">
+            <h3>⚡ Cấu hình Mục tiêu & Tương tác Tự động (`action.py`)</h3>
+            <div class="form-group">
+              <label>Link Video TikTok, <code>aweme_id</code> hoặc <code>@username</code> mục tiêu:</label>
+              <input type="text" id="act-target" value="https://www.tiktok.com/@aaronwftb94/video/7703397779590122773" placeholder="https://www.tiktok.com/@user/video/7703397779590122773 hoặc @username" />
+            </div>
+
+            <div class="form-group">
+              <label>Tài khoản chạy tương tác:</label>
+              <select id="act-account-mode">
+                <option value="selected">Dùng các tài khoản đang tích chọn ở Tab 1 (hoặc tài khoản đầu tiên)</option>
+                <option value="all">Chạy toàn bộ tài khoản có phiên trong DB</option>
+              </select>
+            </div>
+
+            <label style="font-weight: 600; font-size: 13px; margin-bottom: 8px; display: block;">Chọn các hành động cần thực hiện:</label>
+            <div class="actions-grid">
+              <label class="chk-card">
+                <input type="checkbox" id="act-do-view" checked />
+                <span>📈 Tăng View (`view_post`)</span>
+              </label>
+              <label class="chk-card">
+                <input type="checkbox" id="act-do-like" checked />
+                <span>❤️ Thả Tim Video (`like_post`)</span>
+              </label>
+              <label class="chk-card">
+                <input type="checkbox" id="act-do-follow" checked />
+                <span>➕ Follow User (`follow_user`)</span>
+              </label>
+              <label class="chk-card">
+                <input type="checkbox" id="act-do-fav" checked />
+                <span>⭐ Lưu Yêu Thích (`collect_post`)</span>
+              </label>
+              <label class="chk-card">
+                <input type="checkbox" id="act-do-repost" />
+                <span>🔁 Đăng Lại (`repost_post`)</span>
+              </label>
+              <label class="chk-card">
+                <input type="checkbox" id="act-do-share" checked />
+                <span>🔗 Chia Sẻ (`share_post`)</span>
+              </label>
+              <label class="chk-card">
+                <input type="checkbox" id="act-do-comment" checked />
+                <span>💬 Bình Luận (`comment_post`)</span>
+              </label>
+              <label class="chk-card">
+                <input type="checkbox" id="act-do-like-cmt" checked />
+                <span>👍 Tim Bình Luận (`like_comment`)</span>
+              </label>
+            </div>
+
+            <div class="form-row" style="margin-top: 12px;">
+              <div class="form-group" style="max-width: 160px;">
+                <label>Số lần bắn View / acc:</label>
+                <input type="number" id="act-view-count" value="5" min="1" max="500" />
+              </div>
+              <div class="form-group">
+                <label>Reply to CID (để trống nếu bình luận cấp 1):</label>
+                <input type="text" id="act-reply-cid" placeholder="Nhập cid bình luận nếu muốn trả lời (Reply)..." />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Danh sách nội dung Bình luận (mỗi dòng 1 câu, tự random theo tài khoản):</label>
+              <textarea id="act-comments" rows="3">San pham dinh qua shop oi! 🔥
+Video huu ich qua a, da tim va luu lai! ✨
+Gia tot qua, minh vua dat 1 cai trong gio hang 🛒</textarea>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="runSocialActions()">⚡ Chạy Chuỗi Tương Tác Ngay</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <h3>🔥 Nuôi Tài Khoản Tự Động — Lướt Feed & Tim Ngẫu Nhiên (`warmup.py`)</h3>
+            <p class="hint">Mô phỏng người dùng thật lướt bảng tin For You (`get_feed_videos`), xem từng video với thời gian ngẫu nhiên và thả tim/lưu video theo xác suất để tăng Trust Score.</p>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Số video lướt / acc:</label>
+                <input type="number" id="warm-video-count" value="6" min="1" max="50" />
+              </div>
+              <div class="form-group">
+                <label>Tỷ lệ Tim ngẫu nhiên (%):</label>
+                <input type="number" id="warm-like-prob" value="50" min="0" max="100" />
+              </div>
+              <div class="form-group">
+                <label>Tỷ lệ Lưu video (%):</label>
+                <input type="number" id="warm-collect-prob" value="25" min="0" max="100" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Xem tối thiểu (giây):</label>
+                <input type="number" id="warm-min-sec" value="2.0" step="0.5" min="0.5" max="30" />
+              </div>
+              <div class="form-group">
+                <label>Xem tối đa (giây):</label>
+                <input type="number" id="warm-max-sec" value="4.5" step="0.5" min="1.0" max="60" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-success" onclick="runWarmupFlow()">🔥 Bắt Đầu Lướt Feed & Nuôi Acc</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>📊 Kết quả Tương tác & Kiểm tra Hiển thị Bình luận</h3>
+            <p class="hint">Hiển thị chi tiết trạng thái từng hành động và trạng thái kiểm duyệt bình luận (<code>PUBLIC status=1</code> hay <code>SHADOW_FILTERED status=2</code>).</p>
+            <div id="actions-result-box" class="result-card" style="max-height: 440px; overflow-y: auto;">
+              <p class="hint">Chưa có tác vụ nào được chạy.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PROFILE & MY VIDEOS -->
+      <section id="tab-profile" class="tab-pane">
+        <div class="grid-2col">
+          <div class="card">
+            <h3>👤 Chỉnh sửa Hồ sơ (`profile_edit.py` & `tiktok_avatar.py`)</h3>
+            <div class="form-group">
+              <label>Chọn tài khoản cần sửa hồ sơ / quản lý video:</label>
+              <select id="prof-email-select" onchange="onProfileAccountChange()"></select>
+            </div>
+
+            <div class="form-group">
+              <label>Ảnh đại diện mới (Avatar <code>.jpg/.png</code> — để trống nếu không đổi):</label>
+              <div class="input-with-btn">
+                <input type="text" id="prof-avatar-path" placeholder="./avatar.jpg" />
+                <button class="btn btn-outline" onclick="pickAvatarFile()">🖼️ Chọn Ảnh</button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Tên hiển thị (Nickname — để trống = giữ nguyên):</label>
+                <input type="text" id="prof-nickname" placeholder="Để trống nếu giữ nguyên (VD: Yuna Official ✨)" />
+              </div>
+              <div class="form-group">
+                <label>Username (<code>unique_id</code> — để trống = giữ nguyên):</label>
+                <input type="text" id="prof-unique-id" placeholder="Để trống nếu giữ nguyên" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Tiểu sử (Bio / Signature — để trống = giữ nguyên):</label>
+              <textarea id="prof-signature" rows="3" placeholder="Chỉ cần nhập mục muốn đổi, các mục để trống sẽ giữ nguyên hoàn toàn ✨"></textarea>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="runProfileUpdate()">💾 Cập nhật Hồ sơ / Avatar</button>
+            </div>
+            <div id="profile-update-result" class="result-card" style="display: none; margin-top: 10px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-flex">
+              <h3>📊 Thống kê Kênh & 10 Video Gần Nhất (`user_info.py` & `delete_video.py`)</h3>
+              <button class="btn btn-accent btn-sm" onclick="loadUserVideos()">🔄 Lấy Thống Kê & 10 Video</button>
+            </div>
+
+            <div class="input-with-btn" style="margin-bottom: 10px;">
+              <input type="text" id="stats-target-username" placeholder="Để trống = xem chính acc đang chọn, hoặc nhập @username / link kênh..." />
+              <button class="btn btn-primary" onclick="loadUserVideos()">📊 Kiểm tra Kênh</button>
+            </div>
+
+            <div id="channel-stats-summary" class="result-card" style="margin-bottom: 10px; padding: 10px 12px;">
+              <p class="hint" style="margin: 0;">Bấm <strong>Lấy Thống Kê & 10 Video</strong> để xem Số người theo dõi, Tổng lượt Tim, Tổng số Video và View của 10 video gần nhất.</p>
+            </div>
+
+            <div class="input-with-btn" style="margin-bottom: 10px;">
+              <input type="text" id="del-manual-aweme" placeholder="Nhập aweme_id cần xóa nhanh (VD: 7703397779590122773)" />
+              <button class="btn btn-danger" onclick="deleteManualVideo()">🗑️ Xóa theo ID</button>
+            </div>
+
+            <div class="table-wrap" style="max-height: 290px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>aweme_id</th>
+                    <th>Mô tả (Caption)</th>
+                    <th>Thống kê (View/Tim/Cmt)</th>
+                    <th>Giỏ hàng</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="user-videos-tbody">
+                  <tr><td colspan="5" class="empty-cell">Bấm "Tải Video của Kênh" để xem danh sách video đã đăng.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SYSTEM & REAL HARDWARE DEVICE -->
+      <section id="tab-system" class="tab-pane">
+        <div class="grid-2col">
+          <div class="card">
+            <h3>📱 Đồng bộ Phần cứng Thiết bị Thật (Real Smartphone Hardware) & Frida Bridge</h3>
+            <p class="hint">Hệ thống tự động xóa toàn bộ dấu vết giả lập bằng <code>/sbin/resetprop</code> và nạp thông số ROM gốc của máy thật thương mại (Samsung S23/S24 Ultra, Xiaomi 13, Pixel 8 Pro, OnePlus 11... • <code>arm64-v8a</code> • <code>release-keys</code>) vào cả Kernel Android lẫn <code>libmetasec_ov.so</code>.</p>
+            <div class="btn-row wrap-btns" style="margin-top: 14px;">
+              <button class="btn btn-primary" onclick="syncEmulatorDevice(false)">🔗 Áp dụng & Đồng bộ Thiết bị Thật (`sync_real_device`)</button>
+              <button class="btn btn-danger" onclick="syncEmulatorDevice(true)">🔄 Đổi Thiết bị Thật & Tạo DID Mới (`rotate_real_device`)</button>
+            </div>
+            <div id="sys-emu-result" class="result-card" style="margin-top: 14px;">
+              <p class="hint">Thông tin Phần cứng Thiết bị Thật (`fingerprint`, `soc_model`, `board`, `cpu_abi`, `device_token`) sẽ hiển thị tại đây.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>ℹ️ Thông tin Kiến trúc & Cơ sở dữ liệu</h3>
+            <ul class="info-list">
+              <li><strong>Đường dẫn SQLite DB:</strong> <code id="sys-db-path">./tiktok_accounts.db</code></li>
+              <li><strong>Phiên bản App TikTok:</strong> <code>com.ss.android.ugc.trill v47.5.3 (470503) • aid=1180</code></li>
+              <li><strong>Cơ chế Gắn Thiết Bị:</strong> Mỗi email có 1 dòng cố định trong bảng <code>account_devices</code> chứa <code>device_brand</code>, <code>device_type</code>, <code>device_id</code>, <code>iid</code>, <code>openudid</code>, <code>cdid</code>, <code>password</code>, <code>session_key</code>.</li>
+              <li><strong>Cơ chế Ký Request:</strong> Tự động truyền thông số thiết bị của email đang chạy vào hàm <code>doSign(url, headers, did, iid, brand, model, osVer)</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent Bottom Live Console Log -->
+    <footer class="console-dock" id="console-dock">
+      <div id="console-resize-handle" class="console-resize-handle" title="Kéo cạnh trên lên/xuống để thay đổi chiều cao Log (Nháy đúp để phóng to/thu nhỏ)"></div>
+      <div class="console-header" id="console-header-bar" title="Kéo thanh tiêu đề lên/xuống để thay đổi chiều cao Log">
+        <span>💻 <strong>LIVE CONSOLE LOG</strong> <small style="color: var(--text-muted); margin-left: 6px;">(↕ Kéo cạnh trên để chỉnh cỡ)</small> <span id="active-task-spinner" class="spinner hidden">⏳ Đang thực thi tác vụ...</span></span>
+        <div class="btn-row">
+          <button class="btn btn-xs btn-outline" id="console-toggle-btn" type="button" onclick="toggleConsoleVisibility()">Ẩn log</button>
+          <button class="btn btn-xs btn-outline" type="button" onclick="toggleConsoleExpand()">↕ Phóng to / Thu nhỏ</button>
+          <button class="btn btn-xs btn-outline" type="button" onclick="clearConsoleLog()">🧹 Xóa Log</button>
+        </div>
+      </div>
+      <pre id="console-output">[System] TikTok Android Mobile API Web Suite (:9002) đã sẵn sàng.</pre>
+    </footer>
+  </div>
+
+  <script>
+    //__INLINE_JS__
+  </script>
+</body>
+</html>
+
