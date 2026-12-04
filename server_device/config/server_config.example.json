@@ -1,0 +1,16 @@
+{
+  "ldplayer_dir": "C:\\LDPlayer\\LDPlayer9",
+  "vms_dir": "C:\\LDPlayer\\LDPlayer9\\vms",
+  "selected_vm_index": 0,
+  "selected_vm_name": "leidian0",
+  "http_port": 8765,
+  "tcp_signer_port": 27043,
+  "auto_setup_on_start": true,
+  "auto_enable_root_adb": true,
+  "auto_launch_vm": true,
+  "auto_install_frida": true,
+  "auto_spoof_hardware": true,
+  "auto_start_tiktok": true,
+  "auto_open_firewall": true,
+  "region": "VN"
+}
