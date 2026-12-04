@@ -1,0 +1,9 @@
+{
+  "proxy_provider": "nordvpn",
+  "socksnode_api_key": "",
+  "nordvpn_protocol": "https",
+  "nordvpn_auth": "",
+  "nordvpn_service_user": "",
+  "nordvpn_service_pass": "",
+  "device_server_url": "http://127.0.0.1:8765"
+}
