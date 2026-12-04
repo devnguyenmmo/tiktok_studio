@@ -1,0 +1,48 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Runtime databases, sessions, captures & logs
+*.db
+*.db-shm
+*.db-wal
+*.har
+*.log
+/sessions/
+/session_cache.json
+/proxy_config.json
+/server_device/config/server_config.json
+/server_device/logs/
+/server_device/apks/
+
+# Compiled binaries, archives & media payloads
+*.exe
+*.dll
+*.xz
+*.zip
+*.apk
+*.mp4
+/avatar.jpg
+
+# Config directories (allow example templates only)
+/config/*
+!/config/*.example.json
+
+# Python & Rust build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+build_tmp/
+dist/
+*.spec
+/tiktok_gui/target/
+.webview2_data/
+
+# Local IDE / OS artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,11 @@
+# Core HTTP, encryption & instrumentation
+requests>=2.31.0
+cryptography>=42.0.0
+frida>=16.2.0
+frida-tools>=12.3.0
+
+# Optional native WebView wrapper for Python
+pywebview>=5.1
+
+# Packaging (optional - only required for server_device/build_exe.py)
+# pyinstaller>=6.6.0

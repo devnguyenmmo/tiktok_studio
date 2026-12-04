@@ -1,0 +1,5 @@
+* text=auto
+*.py linguist-detectable=true
+*.rs linguist-detectable=true
+docs/** linguist-documentation
+*.png binary
